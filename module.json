@@ -1,0 +1,54 @@
+{
+  "id": "guess-the-song",
+  "version": "1.4.0",
+  "api": 1,
+  "name": {
+    "uk": "Вгадай мелодію",
+    "ru": "Угадай мелодию",
+    "en": "Guess the Song"
+  },
+  "description": {
+    "uk": "Пісня звучить із початку — 1 секунду, потім 2, 4, 7, 11, 16. Що раніше впізнаєш, то більше балів; помилка коштує стільки ж. Без вибраної пісні грає вбудована демомелодія — щоб побачити модуль у дії.",
+    "ru": "Песня звучит с начала — 1 секунду, потом 2, 4, 7, 11, 16. Чем раньше узнаешь, тем больше очков; ошибка стоит столько же. Без выбранной песни играет встроенная демомелодия — чтобы увидеть модуль в деле.",
+    "en": "The song plays from its start — 1 second, then 2, 4, 7, 11, 16. The sooner you know it, the more it's worth; a wrong guess costs the same. With no song chosen, a built-in demo tune plays — to see the module in action."
+  },
+  "players": {
+    "min": 2
+  },
+  "content": {
+    "type": "object",
+    "required": [
+      "artist",
+      "title"
+    ],
+    "properties": {
+      "song": {
+        "type": "string",
+        "format": "pack-audio",
+        "title": "Пісня"
+      },
+      "artist": {
+        "type": "string",
+        "title": "Виконавець"
+      },
+      "title": {
+        "type": "string",
+        "title": "Назва"
+      }
+    }
+  },
+  "settings": {
+    "type": "object",
+    "properties": {}
+  },
+  "limits": {
+    "maxScore": 1
+  },
+  "assets": [
+    {
+      "name": "sample",
+      "file": "assets/sample.wav",
+      "type": "audio"
+    }
+  ]
+}
