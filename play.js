@@ -1,7 +1,8 @@
 // Guess the Song: the pack's song plays from its start for 1 second, then 2, 4, 7, 11, 16.
 // After each clip the game's buzzer opens; the host judges the answer with the game's
-// verdict. A right answer wins the share of the price for the clip it came on; a wrong one
-// costs the same and locks that player out for this song.
+// verdict, the song's name in their own panel the whole time. A right answer wins the share of
+// the price for the clip it came on; a wrong one costs the same and locks that player out, and
+// the others may buzz again on the same clip, as in any question.
 
 const screen = document.getElementById('screen');
 const CLIPS = [1, 2, 4, 7, 11, 16];
@@ -19,7 +20,7 @@ const TEXT = {
     remaining: 'лишилось', clipLength: 'фрагмент', replay: 'Торкніться, щоб повторити фрагмент',
     listen: 'Слухайте', buzzHint: 'Знаєте пісню — тисніть кнопку', judging: 'Ведучий оцінює відповідь',
     won: (name, points) => `${name}: +${points}`, nobody: 'Ніхто не вгадав', locked: 'ВИБУЛИ',
-    song: 'ПІСНЯ', hostOnly: 'ЛИШЕ ДЛЯ ВЕДУЧОГО · ВІДПОВІДЬ', unknown: 'Невідома пісня',
+    song: 'ПІСНЯ', unknown: 'Невідома пісня',
     wrongNote: 'Не та пісня', rightNote: (seconds) => `Вгадано за ${seconds} с`,
     summaryRight: (answer) => `Вгадано: ${answer}`, summaryNobody: (answer) => `Ніхто не вгадав: ${answer}`,
   },
@@ -31,7 +32,7 @@ const TEXT = {
     remaining: 'осталось', clipLength: 'фрагмент', replay: 'Коснитесь, чтобы повторить фрагмент',
     listen: 'Слушайте', buzzHint: 'Знаете песню — жмите кнопку', judging: 'Ведущий оценивает ответ',
     won: (name, points) => `${name}: +${points}`, nobody: 'Никто не угадал', locked: 'ВЫБЫЛИ',
-    song: 'ПЕСНЯ', hostOnly: 'ТОЛЬКО ДЛЯ ВЕДУЩЕГО · ОТВЕТ', unknown: 'Неизвестная песня',
+    song: 'ПЕСНЯ', unknown: 'Неизвестная песня',
     wrongNote: 'Не та песня', rightNote: (seconds) => `Угадано за ${seconds} с`,
     summaryRight: (answer) => `Угадано: ${answer}`, summaryNobody: (answer) => `Никто не угадал: ${answer}`,
   },
@@ -43,7 +44,7 @@ const TEXT = {
     remaining: 'left', clipLength: 'clip', replay: 'Tap to replay the clip',
     listen: 'Listen', buzzHint: 'Know it? Buzz in', judging: 'The host is judging the answer',
     won: (name, points) => `${name}: +${points}`, nobody: 'Nobody got it', locked: 'LOCKED OUT',
-    song: 'THE SONG', hostOnly: 'HOST ONLY · ANSWER', unknown: 'Unknown song',
+    song: 'THE SONG', unknown: 'Unknown song',
     wrongNote: 'Wrong song', rightNote: (seconds) => `Guessed on the ${seconds} s clip`,
     summaryRight: (answer) => `Guessed: ${answer}`, summaryNobody: (answer) => `Nobody got it: ${answer}`,
   },
@@ -80,7 +81,8 @@ svoyak.ready().then((game) => {
   };
   const seatsLeft = () => game.players.map((player) => player.seat).filter((seat) => !state.locked.includes(seat));
 
-  function viewOf(forHost) {
+  /** One view for every screen, the host's too: the answer is in the host's own panel. */
+  function viewOf() {
     const view = {
       stage: state.stage,
       clip: state.clip,
@@ -93,24 +95,22 @@ svoyak.ready().then((game) => {
       view.answer = answerText();
       view.winner = state.winner === null ? null : nameOf(state.winner);
     }
-    if (forHost) view.answer = answerText();
     return view;
   }
 
   function controls() {
-    if (state.stage === 'answering') {
-      return { answering: state.answering, hostAnswer: answerText(), host: ['verdict'] };
-    }
-    if (state.stage === 'playing' || state.stage === 'buzz') return { host: ['next'] };
+    const hostAnswer = answerText();
+    if (state.stage === 'answering') return { answering: state.answering, hostAnswer, host: ['verdict'] };
+    if (state.stage === 'playing' || state.stage === 'buzz') return { hostAnswer, host: ['next'] };
     return {};
   }
 
   function commit() {
-    const host = viewOf(true);
+    const view = viewOf();
     game.save(state);
-    game.show({ all: viewOf(false), host });
+    game.show({ all: view });
     game.controls(controls());
-    draw(host);
+    draw(view);
   }
 
   function draw(view) {
@@ -119,63 +119,55 @@ svoyak.ready().then((game) => {
     const canReplay = isHost && (view.stage === 'playing' || view.stage === 'buzz');
     const stage = el('div', 'stage');
 
-    const top = el('div', 'topline');
-    top.append(el('div', 'brand', text.brand), el('div', 'cell-price', `${text.cell} ${game.price ?? ''}`));
-    stage.append(top);
+    // One row: the module, the points the next right answer is worth (every screen, the whole
+    // question long), the cell.
+    const head = el('div', 'head');
+    const points = el('div', 'points');
+    if (done) points.append(el('div', 'points-result', view.winner ? text.won(view.winner, view.points) : text.nobody));
+    else points.append(el('div', 'points-number', String(view.points)), el('div', 'points-caption', text.worth));
+    head.append(el('div', 'brand', text.brand), points, el('div', 'cell-price', `${text.cell} ${game.price ?? ''}`));
+    stage.append(head);
 
-    // The points the next right answer is worth: on every screen, the whole question long.
-    const banner = el('div', `points-banner${done ? ' over' : ''}`);
-    if (done) {
-      banner.append(el('div', 'points-result', view.winner ? text.won(view.winner, view.points) : text.nobody));
-    } else {
-      banner.append(el('div', 'points-number', String(view.points)), el('div', 'points-caption', text.worth));
-    }
-    stage.append(banner);
-
-    const labels = el('div', 'progress-labels');
-    labels.append(
-      el('span', '', `${text.clip} ${CLIPS[view.clip]} ${text.seconds}`),
-      el('span', 'step-label', `${text.step} ${view.clip + 1} / ${CLIPS.length}`),
-      el('span', '', `${SHARES[view.clip]}% ${text.share}`),
-    );
-    stage.append(labels);
-
+    // The six clips as a bar, the current one lit, what it is written on it.
+    const progress = el('div', 'progress');
     const bar = el('div', 'step-progress');
     CLIPS.forEach((seconds, index) => {
       const passed = index < view.clip || done;
       const current = index === view.clip && !done;
       bar.append(el('div', `step-segment${passed ? ' completed' : ''}${current ? ' current' : ''}`));
     });
-    stage.append(bar);
+    const label = el('div', 'progress-label');
+    label.append(
+      el('span', '', `${CLIPS[view.clip]} ${text.seconds} · ${text.step} ${view.clip + 1}/${CLIPS.length} · ${SHARES[view.clip]}%`),
+    );
+    progress.append(bar, label);
+    stage.append(progress);
 
     const panel = el('section', 'player-panel');
+    const disc = el('div', `play-disc${canReplay ? ' host-replay' : ''}${done ? ' inactive' : ''}`);
+    disc.append(el('span', `play-symbol${view.stage === 'buzz' ? ' replay-symbol' : ''}`));
     const status = {
       playing: text.playing,
       buzz: text.buzz,
       answering: text.answering(view.answering ?? ''),
       done: text.done,
     }[view.stage];
-    panel.append(el('div', 'player-status', status));
-
-    const row = el('div', 'player-control-row');
-    const disc = el('div', `play-disc${canReplay ? ' host-replay' : ''}${done ? ' inactive' : ''}`);
-    disc.append(el('span', `play-symbol${view.stage === 'buzz' ? ' replay-symbol' : ''}`));
-    const time = el('div', 'time-badge');
-    if (view.stage === 'playing') {
-      time.append(el('span', 'time-number', `${view.remaining} ${text.seconds}`), el('span', 'time-caption', text.remaining));
-    } else {
-      time.append(el('span', 'time-number', `${CLIPS[view.clip]} ${text.seconds}`), el('span', 'time-caption', text.clipLength));
-    }
-    row.append(disc, time);
-    panel.append(row);
-
     const hint = {
       playing: canReplay ? text.replay : text.listen,
       buzz: canReplay ? text.replay : text.buzzHint,
       answering: text.judging,
       done: '',
     }[view.stage];
-    panel.append(el('div', `player-instruction${canReplay ? ' host-instruction' : ''}`, hint));
+    const words = el('div', 'player-words');
+    words.append(el('div', 'player-status', status));
+    if (hint) words.append(el('div', `player-instruction${canReplay ? ' host-instruction' : ''}`, hint));
+    const time = el('div', 'time-badge');
+    if (view.stage === 'playing') {
+      time.append(el('span', 'time-number', `${view.remaining} ${text.seconds}`), el('span', 'time-caption', text.remaining));
+    } else {
+      time.append(el('span', 'time-number', `${CLIPS[view.clip]} ${text.seconds}`), el('span', 'time-caption', text.clipLength));
+    }
+    panel.append(disc, words, time);
 
     if (canReplay) {
       disc.setAttribute('role', 'button');
@@ -193,14 +185,14 @@ svoyak.ready().then((game) => {
 
     if (view.locked.length > 0) {
       const locked = el('div', 'locked');
-      locked.append(el('div', 'locked-label', text.locked));
+      locked.append(el('span', 'locked-label', text.locked));
       for (const name of view.locked) locked.append(el('span', 'pill out', name));
       stage.append(locked);
     }
 
-    if (view.answer && (done || isHost)) {
+    if (done && view.answer) {
       const answer = el('div', 'answer');
-      answer.append(el('strong', '', done ? text.song : text.hostOnly), document.createTextNode(view.answer));
+      answer.append(el('strong', '', text.song), document.createTextNode(view.answer));
       stage.append(answer);
     }
     screen.replaceChildren(stage);
@@ -302,10 +294,9 @@ svoyak.ready().then((game) => {
       locked: [...state.locked, seat],
       penalties: { ...state.penalties, [seat]: (state.penalties[seat] ?? 0) - pointsAt(state.clip) },
     };
-    if (seatsLeft().length === 0) return finish(null);
-    // The clip grows for the others; after the longest, the others hear it once more.
-    if (state.clip < CLIPS.length - 1) nextClip();
-    else playClip();
+    // The others may buzz again on what they have heard, as in any question: the same clip, the
+    // same points. The host replays it with the disc, or moves on with «Далі».
+    openBuzzer();
   });
 
   game.onEndRequested(() => finish(null));

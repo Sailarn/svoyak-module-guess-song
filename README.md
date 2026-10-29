@@ -6,15 +6,17 @@ the more you win; a wrong guess costs the same and locks you out of this song.
 
 ## On screen
 
-- **The stage** (every screen alike): the points the next right answer is worth, large, the
-  whole question long; the six clips as a bar, the current one lit; a countdown while the clip
-  plays; who is locked out. The host's stage also shows the answer; when the question ends,
-  everyone's does.
-- **The game's controls:** after each clip the game's buzzer opens for everyone not locked out.
-  While someone answers, the host has the game's «Правильно» / «Неправильно» with the answer to
-  go by. While a clip plays or the buzzer is open, the host's «Далі» moves on to the next, longer
-  clip (after the 16-second one, it ends the question). The host taps the disc on their stage to
-  replay the current clip.
+- **The stage** (every screen alike, the host's too), compact enough for a phone and a laptop
+  without scrolling: one row with the points the next right answer is worth, large, the whole
+  question long; the six clips as a bar, the current one written on it; one row with the disc,
+  what is happening and the clock; who is locked out. When the question ends, everyone sees
+  the song.
+- **The game's controls:** the host sees the answer in their own panel, beside the stage, the
+  whole question long, as in any question. After each clip the game's buzzer opens for
+  everyone not locked out. While someone answers, the host has the game's «Правильно» /
+  «Неправильно». While a clip plays or the buzzer is open, the host's «Далі» moves on to the
+  next, longer clip (after the 16-second one, it ends the question). The host taps the disc on
+  their stage to replay the current clip.
 
 ## Points
 
@@ -25,7 +27,8 @@ A share of the cell's price, by the clip it was answered on:
 | Share | 100% | 80% | 60% | 40% | 20% | 10% |
 
 Right: that player wins it, and the question ends. Wrong: that player loses the same and is
-locked out; the clip grows on for the others. Nobody right after the 16-second clip, or everyone
+locked out, and the buzzer opens again for the others on the same clip and the same points, as
+in any question — the host replays the clip or moves on with «Далі». Nobody right after the 16-second clip, or everyone
 locked out: nobody wins. The result goes to the host to accept, as every module's does.
 
 ## Content
