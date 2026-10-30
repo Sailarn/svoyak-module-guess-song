@@ -1,6 +1,6 @@
 {
   "id": "guess-the-song",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "api": 1,
   "name": {
     "uk": "Вгадай мелодію",
@@ -8,9 +8,9 @@
     "en": "Guess the Song"
   },
   "description": {
-    "uk": "Пісня звучить із початку — 1 секунду, потім 2, 4, 7, 11, 16. Що раніше впізнаєш, то більше балів; помилка коштує стільки ж. Без вибраної пісні грає вбудована демомелодія — щоб побачити модуль у дії.",
-    "ru": "Песня звучит с начала — 1 секунду, потом 2, 4, 7, 11, 16. Чем раньше узнаешь, тем больше очков; ошибка стоит столько же. Без выбранной песни играет встроенная демомелодия — чтобы увидеть модуль в деле.",
-    "en": "The song plays from its start — 1 second, then 2, 4, 7, 11, 16. The sooner you know it, the more it's worth; a wrong guess costs the same. With no song chosen, a built-in demo tune plays — to see the module in action."
+    "uk": "Пісня звучить із вибраного місця — 1 секунду, потім 2, 4, 7, 11, 16, як у Heardle. Що раніше впізнаєш, то більше балів; помилка коштує вартість кроку, і гравець вибуває з питання. Ведучий може зарахувати половину (×0.5) — за виконавця чи назву — або подвоїти. Гравці можуть пасувати: коли спасували всі, звучить довший фрагмент. Без вибраної пісні грає вбудована демомелодія — щоб побачити модуль у дії.",
+    "ru": "Песня звучит с выбранного места — 1 секунду, потом 2, 4, 7, 11, 16, как в Heardle. Чем раньше узнаешь, тем больше очков; ошибка стоит стоимость шага, и игрок выбывает из вопроса. Ведущий может засчитать половину (×0.5) — за исполнителя или название — или удвоить. Игроки могут пасовать: когда спасовали все, звучит более длинный фрагмент. Без выбранной песни играет встроенная демомелодия — чтобы увидеть модуль в деле.",
+    "en": "The song plays from the chosen spot — 1 second, then 2, 4, 7, 11, 16, as in Heardle. The sooner you know it, the more it's worth; a wrong guess costs the step's points and puts that player out of the question. The host may give half (×0.5) — for the artist or the title — or double. Players may pass: once everyone has, a longer clip plays. With no song chosen, a built-in demo tune plays — to see the module in action."
   },
   "players": {
     "min": 2
@@ -27,12 +27,21 @@
         "format": "pack-audio",
         "title": "Пісня"
       },
+      "start": {
+        "type": "number",
+        "format": "pack-audio-start",
+        "title": "Початок, с",
+        "default": 0,
+        "description": "Звідки грає кожен фрагмент. 0 — з самого початку пісні."
+      },
       "artist": {
         "type": "string",
+        "format": "pack-audio-artist",
         "title": "Виконавець"
       },
       "title": {
         "type": "string",
+        "format": "pack-audio-title",
         "title": "Назва"
       }
     }
@@ -42,7 +51,7 @@
     "properties": {}
   },
   "limits": {
-    "maxScore": 1
+    "maxScore": 2
   },
   "assets": [
     {
