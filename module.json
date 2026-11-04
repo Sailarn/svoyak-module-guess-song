@@ -1,6 +1,6 @@
 {
   "id": "guess-the-song",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "api": 1,
   "name": {
     "uk": "Вгадай мелодію",
@@ -25,24 +25,44 @@
       "song": {
         "type": "string",
         "format": "pack-audio",
-        "title": "Пісня"
+        "title": {
+          "uk": "Пісня",
+          "ru": "Песня",
+          "en": "Song"
+        }
       },
       "start": {
         "type": "number",
         "format": "pack-audio-start",
-        "title": "Початок, с",
+        "title": {
+          "uk": "Початок, с",
+          "ru": "Начало, с",
+          "en": "Start, s"
+        },
         "default": 0,
-        "description": "Звідки грає кожен фрагмент. 0 — з самого початку пісні."
+        "description": {
+          "uk": "Звідки грає кожен фрагмент. 0 — з самого початку пісні.",
+          "ru": "Откуда играет каждый фрагмент. 0 — с самого начала песни.",
+          "en": "Where each clip plays from. 0 is the very start of the song."
+        }
       },
       "artist": {
         "type": "string",
         "format": "pack-audio-artist",
-        "title": "Виконавець"
+        "title": {
+          "uk": "Виконавець",
+          "ru": "Исполнитель",
+          "en": "Artist"
+        }
       },
       "title": {
         "type": "string",
         "format": "pack-audio-title",
-        "title": "Назва"
+        "title": {
+          "uk": "Назва",
+          "ru": "Название",
+          "en": "Title"
+        }
       }
     }
   },
