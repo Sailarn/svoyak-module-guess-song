@@ -56,6 +56,8 @@ Pack editor → «Тест модуля» → drop this folder and «Запус�
 tune plays. A pack's own song plays from a real pack: in the editor, put the module in a cell,
 choose the song, and use «Як побачать гравці».
 
+Quick checks with nothing to install, before each release: `node --test .tests/module.test.mjs` (Node 22 or newer). They look at the manifest (texts in all three languages, assets on disk, the example) and that `play.js` runs with its texts complete. The `.tests` folder is left out of the module when the game bundles it.
+
 ## Licence
 
 MIT.
