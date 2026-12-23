@@ -11,12 +11,15 @@ song.
 - **The stage** (every screen alike, the host's too), compact enough for a phone and a laptop
   without scrolling: one row with the points the next right answer is worth, large, the whole
   question long; the six clips as a bar, the current one written on it; one row with the disc,
-  what is happening and the clock; who is locked out, and who passed on this clip. When the question ends, everyone sees
+  what is happening and the clock; who is locked out, who passed on the whole song, and who passed on this clip. When the question ends, everyone sees
   the song.
 - **The game's controls:** the host sees the answer in their own panel, beside the stage, the
   whole question long, as in any question. After each clip the game's buzzer opens for
   everyone not locked out and not passed. While a clip plays or the buzzer is open, each of
   them has the game's «Пас»: once everyone still in has passed, the next, longer clip plays.
+  They also have the game's «Pass the whole question»: out of the rest of the song, losing
+  nothing; once nobody is left in, the question ends. (A game from before 2026-12-23 does not
+  have that button.)
   While someone answers, the host has the game's «Правильно» / «Неправильно» with the
   multiplier — 0.5×, 1×, 2× — as on any question. While a clip plays or the buzzer is open, the host's «Далі» moves on to the
   next, longer clip (after the 16-second one, it ends the question). The host taps the disc on

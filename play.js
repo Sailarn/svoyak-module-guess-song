@@ -19,7 +19,7 @@ const TEXT = {
     brand: 'ВГАДАЙ МЕЛОДІЮ', cell: 'КЛІТИНКА', clip: 'ФРАГМЕНТ', step: 'КРОК', share: 'ВАРТОСТІ',
     worth: 'балів за правильну відповідь', playing: 'ГРАЄ', buzz: 'ТИСНІТЬ КНОПКУ',
     answering: (name) => `${name} ВІДПОВІДАЄ`, done: 'ПИТАННЯ ЗАВЕРШЕНО',
-    remaining: 'лишилось', clipLength: 'фрагмент', passed: 'ПАС', replay: 'Торкніться, щоб повторити фрагмент',
+    remaining: 'лишилось', clipLength: 'фрагмент', passed: 'ПАС', passedAll: 'ПАС НА ПІСНЮ', replay: 'Торкніться, щоб повторити фрагмент',
     listen: 'Слухайте', buzzHint: 'Знаєте пісню — тисніть кнопку', judging: 'Ведучий оцінює відповідь',
     won: (name, points) => `${name}: +${points}`, nobody: 'Ніхто не вгадав', locked: 'ВИБУЛИ',
     song: 'ПІСНЯ', unknown: 'Невідома пісня',
@@ -31,7 +31,7 @@ const TEXT = {
     brand: 'УГАДАЙ МЕЛОДИЮ', cell: 'ЯЧЕЙКА', clip: 'ФРАГМЕНТ', step: 'ШАГ', share: 'СТОИМОСТИ',
     worth: 'очков за правильный ответ', playing: 'ИГРАЕТ', buzz: 'ЖМИТЕ КНОПКУ',
     answering: (name) => `${name} ОТВЕЧАЕТ`, done: 'ВОПРОС ЗАВЕРШЁН',
-    remaining: 'осталось', clipLength: 'фрагмент', passed: 'ПАС', replay: 'Коснитесь, чтобы повторить фрагмент',
+    remaining: 'осталось', clipLength: 'фрагмент', passed: 'ПАС', passedAll: 'ПАС НА ПЕСНЮ', replay: 'Коснитесь, чтобы повторить фрагмент',
     listen: 'Слушайте', buzzHint: 'Знаете песню — жмите кнопку', judging: 'Ведущий оценивает ответ',
     won: (name, points) => `${name}: +${points}`, nobody: 'Никто не угадал', locked: 'ВЫБЫЛИ',
     song: 'ПЕСНЯ', unknown: 'Неизвестная песня',
@@ -43,7 +43,7 @@ const TEXT = {
     brand: 'GUESS THE SONG', cell: 'CELL', clip: 'CLIP', step: 'STEP', share: 'OF THE PRICE',
     worth: 'points for a right answer', playing: 'NOW PLAYING', buzz: 'BUZZER OPEN',
     answering: (name) => `${name} IS ANSWERING`, done: 'QUESTION OVER',
-    remaining: 'left', clipLength: 'clip', passed: 'PASSED', replay: 'Tap to replay the clip',
+    remaining: 'left', clipLength: 'clip', passed: 'PASSED', passedAll: 'PASSED THE SONG', replay: 'Tap to replay the clip',
     listen: 'Listen', buzzHint: 'Know it? Buzz in', judging: 'The host is judging the answer',
     won: (name, points) => `${name}: +${points}`, nobody: 'Nobody got it', locked: 'LOCKED OUT',
     song: 'THE SONG', unknown: 'Unknown song',
@@ -68,7 +68,7 @@ svoyak.ready().then((game) => {
   /** A note on a score, with the multiplier when it isn't 1×. */
   const withTimes = (note, times) => (times === 1 ? note : `${note} ${text.partNote(times)}`);
 
-  // A game saved by an earlier version has no passes.
+  // A game saved by an earlier version has no passes, of either kind.
   let state = {
     stage: 'playing',
     clip: 0,
@@ -76,6 +76,8 @@ svoyak.ready().then((game) => {
     answering: null,
     locked: [],
     passed: [],
+    /** Who passed on the whole song: out of the rest of it, with nothing lost. */
+    out: [],
     penalties: {},
     winner: null,
     award: 0,
@@ -89,7 +91,10 @@ svoyak.ready().then((game) => {
     const title = game.content?.title || (usingDemo ? DEMO.title : '');
     return [artist, title].filter(Boolean).join(' — ') || text.unknown;
   };
-  const seatsLeft = () => game.players.map((player) => player.seat).filter((seat) => !state.locked.includes(seat));
+  const seatsLeft = () =>
+    game.players
+      .map((player) => player.seat)
+      .filter((seat) => !state.locked.includes(seat) && !state.out.includes(seat));
   /** Who may still buzz on this clip: in the game, and not passed on it. */
   const racers = () => seatsLeft().filter((seat) => !state.passed.includes(seat));
   /** Where the song starts playing, in ms: the pack author's start, or its very top. */
@@ -104,6 +109,7 @@ svoyak.ready().then((game) => {
       points: state.stage === 'done' && state.winner !== null ? state.award : pointsAt(state.clip),
       locked: state.locked.map(nameOf),
       passed: state.passed.map(nameOf),
+      out: state.out.map(nameOf),
       answering: state.answering === null ? null : nameOf(state.answering),
     };
     if (state.stage === 'done') {
@@ -119,7 +125,11 @@ svoyak.ready().then((game) => {
       return { answering: state.answering, hostAnswer, host: ['verdict', 'multiplier'] };
     }
     if (state.stage === 'playing' || state.stage === 'buzz') {
-      return { hostAnswer, host: ['next'], seats: Object.fromEntries(racers().map((seat) => [seat, ['pass']])) };
+      return {
+        hostAnswer,
+        host: ['next'],
+        seats: Object.fromEntries(racers().map((seat) => [seat, ['pass', 'passAll']])),
+      };
     }
     return {};
   }
@@ -208,6 +218,12 @@ svoyak.ready().then((game) => {
       for (const name of view.locked) locked.append(el('span', 'pill out', name));
       stage.append(locked);
     }
+    if (!done && view.out?.length > 0) {
+      const out = el('div', 'locked');
+      out.append(el('span', 'locked-label', text.passedAll));
+      for (const name of view.out) out.append(el('span', 'pill', name));
+      stage.append(out);
+    }
     if (!done && view.passed?.length > 0) {
       const passed = el('div', 'locked');
       passed.append(el('span', 'locked-label', text.passed));
@@ -290,6 +306,16 @@ svoyak.ready().then((game) => {
     if (state.stage === 'buzz') game.race.open({ seats: racers() });
   }
 
+  /** A player sits out the rest of the song, losing nothing; once nobody is left, it ends. */
+  function passAll(seat) {
+    if (!seatsLeft().includes(seat)) return;
+    state = { ...state, out: [...state.out, seat], passed: state.passed.filter((each) => each !== seat) };
+    if (seatsLeft().length === 0) return finish(null);
+    if (racers().length === 0) return nextClip();
+    commit();
+    if (state.stage === 'buzz') game.race.open({ seats: racers() });
+  }
+
   // The clip's own end opens the buzzer; the countdown is the fallback, and what the screens show.
   game.media.onEnd(() => {
     if (state.stage === 'playing') openBuzzer();
@@ -322,6 +348,7 @@ svoyak.ready().then((game) => {
     const listening = state.stage === 'playing' || state.stage === 'buzz';
     if (from.role === 'player') {
       if (control === 'pass' && listening) pass(from.seat);
+      if (control === 'passAll' && listening) passAll(from.seat);
       return;
     }
     if (control === 'next' && listening) return nextClip();
