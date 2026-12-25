@@ -18,7 +18,8 @@ song.
   everyone not locked out and not passed. While a clip plays or the buzzer is open, each of
   them has the game's «Пас»: once everyone still in has passed, the next, longer clip plays.
   They also have the game's «Pass the whole question»: out of the rest of the song, losing
-  nothing; once nobody is left in, the question ends. (A game from before 2026-12-23 does not
+  nothing - held for a second, so nobody does it by accident; once nobody is left in, the
+  question ends. (A game from before 2026-12-23 does not
   have that button.)
   While someone answers, the host has the game's «Правильно» / «Неправильно» with the
   multiplier — 0.5×, 1×, 2× — as on any question. While a clip plays or the buzzer is open, the host's «Далі» moves on to the
@@ -38,6 +39,9 @@ house rule for naming only the artist or only the title, and it ends the questio
 right answer. Wrong: that player loses that step's points, × the multiplier, and is locked out, and the buzzer opens again for the others on the same clip and the same points, as
 in any question — the host replays the clip or moves on with «Далі». Nobody right after the 16-second clip, or everyone
 locked out: nobody wins. The result goes to the host to accept, as every module's does.
+
+Once the cell is over, anyone can open it again from the chat: the whole song to play, and the
+artist and title.
 
 ## Content
 

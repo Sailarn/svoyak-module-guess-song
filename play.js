@@ -263,6 +263,15 @@ svoyak.ready().then((game) => {
     game.finish({
       scores,
       summary: winner !== null ? text.summaryRight(answerText()) : text.summaryNobody(answerText()),
+      // For opening the cell again from the chat: the whole song, and what it was. An older
+      // game leaves it out.
+      recap: [
+        {
+          text: winner !== null ? text.rightNote(CLIPS[state.clip]) : text.nobody,
+          answer: answerText(),
+          ...(usingDemo ? {} : { sound: game.content.song }),
+        },
+      ],
     });
   }
 
